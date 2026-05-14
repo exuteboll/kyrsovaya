@@ -1,0 +1,96 @@
+@model ProductFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Редактировать товар";
+
+    bool nameErr   = ViewData.ModelState["Name"]?.Errors.Count > 0;
+    bool priceErr  = ViewData.ModelState["Price"]?.Errors.Count > 0;
+    bool catErr    = ViewData.ModelState["CategoryId"]?.Errors.Count > 0;
+    bool manuErr   = ViewData.ModelState["ManufacturerId"]?.Errors.Count > 0;
+    bool hasError  = !ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Назад к списку
+    </a>
+</div>
+
+<div class="card border-secondary" style="max-width:750px">
+    <div class="card-body p-4">
+        @if (hasError)
+        {
+            <div class="alert alert-danger small py-2">Исправьте ошибки в выделенных полях.</div>
+        }
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Name" class="form-label">Название <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control @(nameErr ? "is-invalid" : "")" />
+                    <div class="invalid-feedback"><span asp-validation-for="Name"></span></div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ActiveIngredient" class="form-label">Действующее вещество</label>
+                    <input asp-for="ActiveIngredient" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Dosage" class="form-label">Дозировка</label>
+                    <input asp-for="Dosage" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label">Категория <span class="text-danger">*</span></label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories"
+                            class="form-select @(catErr ? "is-invalid" : "")">
+                        <option value="0">— Выберите —</option>
+                    </select>
+                    <div class="invalid-feedback"><span asp-validation-for="CategoryId"></span></div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ManufacturerId" class="form-label">Производитель <span class="text-danger">*</span></label>
+                    <select asp-for="ManufacturerId" asp-items="Model.Manufacturers"
+                            class="form-select @(manuErr ? "is-invalid" : "")">
+                        <option value="0">— Выберите —</option>
+                    </select>
+                    <div class="invalid-feedback"><span asp-validation-for="ManufacturerId"></span></div>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Price" class="form-label">Цена (₽) <span class="text-danger">*</span></label>
+                    <input asp-for="Price" class="form-control @(priceErr ? "is-invalid" : "")" />
+                    <div class="invalid-feedback"><span asp-validation-for="Price"></span></div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end pb-1">
+                    <div class="form-check">
+                        <input asp-for="RequiresPrescription" class="form-check-input" />
+                        <label asp-for="RequiresPrescription" class="form-check-label">Требует рецепта</label>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end pb-1">
+                    <div class="form-check">
+                        <input asp-for="IsAvailable" class="form-check-input" />
+                        <label asp-for="IsAvailable" class="form-check-label">Доступен в каталоге</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">Описание</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12">
+                    <label asp-for="ImageUrl" class="form-label">URL изображения</label>
+                    <input asp-for="ImageUrl" class="form-control" />
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-lg me-1"></i>Сохранить
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

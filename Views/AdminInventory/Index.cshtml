@@ -1,0 +1,74 @@
+@model PaginatedList<Inventory>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Инвентарь";
+    int? currentPharmacyId = ViewBag.PharmacyId as int?;
+}
+
+<form method="get" class="d-flex gap-2 mb-3">
+    <select name="pharmacyId" class="form-select" style="max-width:280px">
+        <option value="">Все аптеки</option>
+        @foreach (SelectListItem item in ViewBag.Pharmacies)
+        {
+            <option value="@item.Value" selected="@(item.Value == currentPharmacyId?.ToString())">
+                @item.Text
+            </option>
+        }
+    </select>
+    <button type="submit" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-filter me-1"></i>Фильтр
+    </button>
+    @if (currentPharmacyId.HasValue)
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-x me-1"></i>Сбросить
+        </a>
+    }
+</form>
+
+<div class="card border-secondary">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Аптека</th>
+                    <th>Товар</th>
+                    <th class="text-center">Количество</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inv in Model.Items)
+                {
+                    <tr>
+                        <td class="small">@inv.Pharmacy.Name</td>
+                        <td>
+                            <div class="fw-semibold small">@inv.Product.Name</div>
+                        </td>
+                        <td class="text-center">
+                            @if (inv.Quantity == 0)
+                            {
+                                <span class="badge bg-danger">0</span>
+                            }
+                            else if (inv.Quantity < 10)
+                            {
+                                <span class="badge bg-warning text-dark">@inv.Quantity</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">@inv.Quantity</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@inv.Id" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)

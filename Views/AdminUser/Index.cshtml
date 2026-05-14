@@ -1,0 +1,79 @@
+@model PaginatedList<ApplicationUser>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Пользователи";
+    var rolesMap = ViewBag.RolesMap as Dictionary<string, IList<string>>;
+    string currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
+}
+
+<div class="card border-secondary">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>ФИО</th>
+                    <th>Email</th>
+                    <th>Телефон</th>
+                    <th>Роль</th>
+                    <th>Дата регистрации</th>
+                    <th class="text-center">Статус</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Items)
+                {
+                    var roles = rolesMap?.GetValueOrDefault(u.Id) ?? [];
+                    <tr class="@(u.IsBlocked ? "table-secondary opacity-50" : "")">
+                        <td class="fw-semibold">@u.FullName</td>
+                        <td class="small">@u.Email</td>
+                        <td class="small text-secondary">@(u.PhoneNumber ?? "—")</td>
+                        <td>
+                            @foreach (var role in roles)
+                            {
+                                <span class="badge bg-@(role == "Admin" ? "danger" : role == "Pharmacist" ? "info" : "secondary") me-1">
+                                    @role
+                                </span>
+                            }
+                        </td>
+                        <td class="small text-secondary">@u.CreatedAt.ToString("dd.MM.yyyy")</td>
+                        <td class="text-center">
+                            @if (u.IsBlocked)
+                            {
+                                <span class="badge bg-danger">Заблокирован</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Активен</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (u.Id != currentUserId && !roles.Contains("Admin"))
+                            {
+                                @if (!u.IsBlocked)
+                                {
+                                    <form action="/admin/users/block/@u.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Заблокировать пользователя?')">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-lock"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form action="/admin/users/unblock/@u.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-unlock"></i>
+                                        </button>
+                                    </form>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)

@@ -1,0 +1,76 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Мои заказы";
+
+    string BadgeColor(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "warning",
+        OrderStatus.Confirmed => "info",
+        OrderStatus.Completed => "success",
+        OrderStatus.Cancelled => "secondary",
+        _ => "secondary"
+    };
+
+    string StatusLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "Ожидает",
+        OrderStatus.Confirmed => "Подтверждён",
+        OrderStatus.Completed => "Выдан",
+        OrderStatus.Cancelled => "Отменён",
+        _ => s.ToString()
+    };
+}
+
+<h3 class="fw-semibold mb-4"><i class="bi bi-bag me-2 text-success"></i>Мои заказы</h3>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-secondary">
+        <i class="bi bi-bag-x" style="font-size:3rem"></i>
+        <p class="mt-2">У вас ещё нет заказов.</p>
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-success mt-2">
+            Перейти в каталог
+        </a>
+    </div>
+}
+else
+{
+    <div class="card border-secondary">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>№</th>
+                        <th>Дата</th>
+                        <th>Аптека</th>
+                        <th>Позиций</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="text-secondary">#@o.Id</td>
+                            <td>@o.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@o.Pharmacy.Name</td>
+                            <td class="text-center">@o.Items.Count</td>
+                            <td class="fw-semibold text-success">@o.TotalAmount.ToString("N2") ₽</td>
+                            <td>
+                                <span class="badge bg-@BadgeColor(o.Status)">@StatusLabel(o.Status)</span>
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@o.Id"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

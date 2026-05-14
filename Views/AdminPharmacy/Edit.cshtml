@@ -1,0 +1,57 @@
+@model PharmacyFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Редактировать аптеку";
+    bool nameErr  = ViewData.ModelState["Name"]?.Errors.Count > 0;
+    bool addrErr  = ViewData.ModelState["Address"]?.Errors.Count > 0;
+    bool phoneErr = ViewData.ModelState["Phone"]?.Errors.Count > 0;
+    bool hoursErr = ViewData.ModelState["WorkingHours"]?.Errors.Count > 0;
+    bool hasError = !ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0;
+}
+<div class="mb-3"><a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Назад</a></div>
+<div class="card border-secondary" style="max-width:600px">
+    <div class="card-body p-4">
+        @if (hasError) { <div class="alert alert-danger small py-2">Исправьте ошибки.</div> }
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Name" class="form-label">Название <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control @(nameErr ? "is-invalid" : "")" />
+                    <div class="invalid-feedback"><span asp-validation-for="Name"></span></div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Address" class="form-label">Адрес <span class="text-danger">*</span></label>
+                    <input asp-for="Address" class="form-control @(addrErr ? "is-invalid" : "")" />
+                    <div class="invalid-feedback"><span asp-validation-for="Address"></span></div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Phone" class="form-label">Телефон <span class="text-danger">*</span></label>
+                    <input asp-for="Phone" class="form-control @(phoneErr ? "is-invalid" : "")" />
+                    <div class="invalid-feedback"><span asp-validation-for="Phone"></span></div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="WorkingHours" class="form-label">Часы работы <span class="text-danger">*</span></label>
+                    <input asp-for="WorkingHours" class="form-control @(hoursErr ? "is-invalid" : "")" />
+                    <div class="invalid-feedback"><span asp-validation-for="WorkingHours"></span></div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Latitude" class="form-label">Широта</label>
+                    <input asp-for="Latitude" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Longitude" class="form-label">Долгота</label>
+                    <input asp-for="Longitude" class="form-control" />
+                </div>
+                <div class="col-12 d-flex align-items-center gap-2">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">Активна</label>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Сохранить</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { @await Html.PartialAsync("_ValidationScriptsPartial") }

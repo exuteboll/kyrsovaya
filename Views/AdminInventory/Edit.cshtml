@@ -1,0 +1,29 @@
+@model InventoryEditViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Изменить количество";
+    bool qtyErr   = ViewData.ModelState["Quantity"]?.Errors.Count > 0;
+    bool hasError = !ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0;
+}
+<div class="mb-3"><a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Назад</a></div>
+<div class="card border-secondary" style="max-width:400px">
+    <div class="card-body p-4">
+        <p class="text-secondary small mb-1">Аптека</p>
+        <p class="fw-semibold mb-3">@Model.PharmacyName</p>
+        <p class="text-secondary small mb-1">Товар</p>
+        <p class="fw-semibold mb-3">@Model.ProductName</p>
+        @if (hasError) { <div class="alert alert-danger small py-2">Исправьте ошибки.</div> }
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div class="mb-4">
+                <label asp-for="Quantity" class="form-label">Количество <span class="text-danger">*</span></label>
+                <input asp-for="Quantity" class="form-control @(qtyErr ? "is-invalid" : "")" type="number" min="0" />
+                <div class="invalid-feedback"><span asp-validation-for="Quantity"></span></div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Сохранить</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { @await Html.PartialAsync("_ValidationScriptsPartial") }

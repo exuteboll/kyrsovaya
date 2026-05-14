@@ -1,0 +1,82 @@
+﻿@model List<Product>
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="py-5 text-center mb-4 rounded-3 bg-body-tertiary border">
+    <i class="bi bi-plus-circle-fill text-success" style="font-size:3rem"></i>
+    <h1 class="mt-3 fw-bold">АптекаПлюс</h1>
+    <p class="lead text-secondary">Сеть аптек — лекарства, витамины и товары для здоровья</p>
+    <div class="d-flex justify-content-center gap-3 mt-3">
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-success btn-lg">
+            <i class="bi bi-capsule me-1"></i>Перейти в каталог
+        </a>
+        <a asp-controller="Pharmacy" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-geo-alt me-1"></i>Найти аптеку
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 bg-body-tertiary text-center p-4 h-100">
+            <i class="bi bi-house-heart text-success mb-2" style="font-size:2rem"></i>
+            <div class="display-6 fw-bold text-success">@ViewBag.PharmacyCount</div>
+            <div class="text-secondary">Аптек в сети</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-body-tertiary text-center p-4 h-100">
+            <i class="bi bi-capsule text-info mb-2" style="font-size:2rem"></i>
+            <div class="display-6 fw-bold text-info">@ViewBag.ProductCount</div>
+            <div class="text-secondary">Наименований товаров</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-body-tertiary text-center p-4 h-100">
+            <i class="bi bi-tags text-warning mb-2" style="font-size:2rem"></i>
+            <div class="display-6 fw-bold text-warning">@ViewBag.CategoryCount</div>
+            <div class="text-secondary">Категорий препаратов</div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3 fw-semibold">
+    <i class="bi bi-star me-2 text-warning"></i>Популярные товары
+</h4>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    @foreach (var p in Model)
+    {
+        <div class="col">
+            <div class="card h-100 product-card border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-secondary">@p.Category.Name</span>
+                        @if (p.RequiresPrescription)
+                        {
+                            <span class="badge bg-danger badge-rx">Рецепт</span>
+                        }
+                    </div>
+                    <h6 class="card-title">@p.Name</h6>
+                    @if (!string.IsNullOrEmpty(p.ActiveIngredient))
+                    {
+                        <p class="card-text small text-secondary">@p.ActiveIngredient</p>
+                    }
+                    <div class="fw-bold text-success mt-auto">@p.Price.ToString("N2") ₽</div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@p.Id"
+                       class="btn btn-outline-success btn-sm w-100">
+                        Подробнее
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div class="text-center mt-4">
+    <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline-secondary">
+        Смотреть весь каталог <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+</div>
+

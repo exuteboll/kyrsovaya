@@ -1,0 +1,11 @@
+﻿@* 1. jquery.validate *@
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+@* 2. setDefaults ДО unobtrusive — иначе настройки игнорируются *@
+<script>
+    $.validator.setDefaults({
+        highlight:   function (el) { $(el).addClass('is-invalid').removeClass('is-valid'); },
+        unhighlight: function (el) { $(el).removeClass('is-invalid').addClass('is-valid'); }
+    });
+</script>
+@* 3. unobtrusive ПОСЛЕ setDefaults *@
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>

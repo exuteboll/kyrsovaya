@@ -1,0 +1,79 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Регистрация";
+    bool fullNameErr      = ViewData.ModelState["FullName"]?.Errors.Count > 0;
+    bool emailErr         = ViewData.ModelState["Email"]?.Errors.Count > 0;
+    bool phoneErr         = ViewData.ModelState["PhoneNumber"]?.Errors.Count > 0;
+    bool passwordErr      = ViewData.ModelState["Password"]?.Errors.Count > 0;
+    bool confirmErr       = ViewData.ModelState["ConfirmPassword"]?.Errors.Count > 0;
+    bool hasError         = !ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-secondary">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4 text-center">
+                    <i class="bi bi-person-plus me-2 text-success"></i>Регистрация
+                </h4>
+
+                @if (hasError)
+                {
+                    <div class="alert alert-danger small py-2">Исправьте ошибки в выделенных полях.</div>
+                }
+
+                <form asp-action="Register" method="post">
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label">ФИО</label>
+                        <input asp-for="FullName" class="form-control @(fullNameErr ? "is-invalid" : "")"
+                               placeholder="Иванов Иван Иванович" />
+                        <div class="invalid-feedback"><span asp-validation-for="FullName"></span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control @(emailErr ? "is-invalid" : "")"
+                               placeholder="example@mail.ru" autocomplete="email" />
+                        <div class="invalid-feedback"><span asp-validation-for="Email"></span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label">Телефон</label>
+                        <input asp-for="PhoneNumber" class="form-control @(phoneErr ? "is-invalid" : "")"
+                               placeholder="+7 (999) 000-00-00" />
+                        <div class="invalid-feedback"><span asp-validation-for="PhoneNumber"></span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">Пароль</label>
+                        <input asp-for="Password" class="form-control @(passwordErr ? "is-invalid" : "")"
+                               placeholder="Минимум 6 символов, заглавная буква и цифра" />
+                        <div class="invalid-feedback"><span asp-validation-for="Password"></span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label">Подтвердите пароль</label>
+                        <input asp-for="ConfirmPassword" class="form-control @(confirmErr ? "is-invalid" : "")"
+                               placeholder="Повторите пароль" />
+                        <div class="invalid-feedback"><span asp-validation-for="ConfirmPassword"></span></div>
+                    </div>
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                    <button type="submit" class="btn btn-success w-100">Создать аккаунт</button>
+                </form>
+
+                <hr />
+                <p class="text-center small text-secondary mb-0">
+                    Уже есть аккаунт?
+                    <a asp-action="Login" class="text-success">Войти</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

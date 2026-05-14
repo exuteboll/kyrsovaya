@@ -1,0 +1,113 @@
+@model Order
+@{
+    ViewData["Title"] = $"Заказ №{Model.Id}";
+
+    string BadgeColor(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "warning",
+        OrderStatus.Confirmed => "info",
+        OrderStatus.Completed => "success",
+        OrderStatus.Cancelled => "secondary",
+        _ => "secondary"
+    };
+
+    string StatusLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "Ожидает подтверждения",
+        OrderStatus.Confirmed => "Подтверждён",
+        OrderStatus.Completed => "Выдан",
+        OrderStatus.Cancelled => "Отменён",
+        _ => s.ToString()
+    };
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="MyOrders" class="text-success">Мои заказы</a></li>
+        <li class="breadcrumb-item active">Заказ №@Model.Id</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-secondary">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Заказ №@Model.Id</h5>
+                <ul class="list-unstyled small">
+                    <li class="mb-2">
+                        <span class="text-secondary">Статус:</span>
+                        <span class="ms-2 badge bg-@BadgeColor(Model.Status)">@StatusLabel(Model.Status)</span>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-secondary">Дата:</span>
+                        <span class="ms-2">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-secondary">Аптека:</span>
+                        <span class="ms-2">@Model.Pharmacy.Name</span>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-secondary">Адрес:</span>
+                        <span class="ms-2">@Model.Pharmacy.Address</span>
+                    </li>
+                    @if (!string.IsNullOrEmpty(Model.Comment))
+                    {
+                        <li class="mb-2">
+                            <span class="text-secondary">Комментарий:</span>
+                            <span class="ms-2">@Model.Comment</span>
+                        </li>
+                    }
+                </ul>
+
+                @if (Model.Status == OrderStatus.Pending)
+                {
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Отменить заказ?')">
+                        <button type="submit" class="btn btn-outline-danger btn-sm w-100 mt-2">
+                            <i class="bi bi-x-circle me-1"></i>Отменить заказ
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card border-secondary">
+            <div class="card-header fw-semibold">Состав заказа</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Товар</th>
+                            <th class="text-center">Кол-во</th>
+                            <th class="text-end">Цена</th>
+                            <th class="text-end">Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.Product.Name</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.UnitPrice.ToString("N2") ₽</td>
+                                <td class="text-end fw-semibold text-success">
+                                    @((item.UnitPrice * item.Quantity).ToString("N2")) ₽
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-secondary">
+                            <td colspan="3" class="text-end fw-bold">Итого:</td>
+                            <td class="text-end fw-bold text-success fs-5">
+                                @Model.TotalAmount.ToString("N2") ₽
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

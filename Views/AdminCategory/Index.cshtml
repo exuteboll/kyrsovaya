@@ -1,0 +1,50 @@
+@model PaginatedList<Category>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Категории";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-secondary small">Всего: @Model.TotalCount</span>
+    <a asp-action="Create" class="btn btn-success btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Добавить
+    </a>
+</div>
+
+<div class="card border-secondary">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Название</th>
+                    <th>Описание</th>
+                    <th class="text-center">Товаров</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Name</td>
+                        <td class="small text-secondary">@c.Description</td>
+                        <td class="text-center">@c.Products.Count</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-outline-secondary btn-sm me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Удалить категорию «@c.Name»?')">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)

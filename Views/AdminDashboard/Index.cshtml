@@ -1,0 +1,94 @@
+@model List<Order>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Дашборд";
+
+    string BadgeColor(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "warning",
+        OrderStatus.Confirmed => "info",
+        OrderStatus.Completed => "success",
+        OrderStatus.Cancelled => "secondary",
+        _ => "secondary"
+    };
+
+    string StatusLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "Ожидает",
+        OrderStatus.Confirmed => "Подтверждён",
+        OrderStatus.Completed => "Выдан",
+        OrderStatus.Cancelled => "Отменён",
+        _ => s.ToString()
+    };
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 bg-body-tertiary text-center p-3 h-100">
+            <i class="bi bi-receipt text-warning mb-2" style="font-size:1.8rem"></i>
+            <div class="display-6 fw-bold">@ViewBag.TotalOrders</div>
+            <div class="text-secondary small">Всего заказов</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 bg-body-tertiary text-center p-3 h-100">
+            <i class="bi bi-hourglass-split text-danger mb-2" style="font-size:1.8rem"></i>
+            <div class="display-6 fw-bold text-danger">@ViewBag.PendingOrders</div>
+            <div class="text-secondary small">Ожидают обработки</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 bg-body-tertiary text-center p-3 h-100">
+            <i class="bi bi-capsule text-info mb-2" style="font-size:1.8rem"></i>
+            <div class="display-6 fw-bold">@ViewBag.TotalProducts</div>
+            <div class="text-secondary small">Товаров в каталоге</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 bg-body-tertiary text-center p-3 h-100">
+            <i class="bi bi-people text-success mb-2" style="font-size:1.8rem"></i>
+            <div class="display-6 fw-bold">@ViewBag.TotalUsers</div>
+            <div class="text-secondary small">Пользователей</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-secondary">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-clock-history me-2"></i>Последние заказы</span>
+        <a asp-controller="AdminOrder" asp-action="Index" class="btn btn-outline-secondary btn-sm">Все заказы</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Аптека</th>
+                    <th>Сумма</th>
+                    <th>Дата</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="text-secondary">#@o.Id</td>
+                        <td>@o.User.FullName</td>
+                        <td>@o.Pharmacy.Name</td>
+                        <td class="fw-semibold text-success">@o.TotalAmount.ToString("N2") ₽</td>
+                        <td class="small text-secondary">@o.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td><span class="badge bg-@BadgeColor(o.Status)">@StatusLabel(o.Status)</span></td>
+                        <td>
+                            <a asp-controller="AdminOrder" asp-action="Details" asp-route-id="@o.Id" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+@model ManufacturerFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Редактировать производителя";
+    bool nameErr    = ViewData.ModelState["Name"]?.Errors.Count > 0;
+    bool countryErr = ViewData.ModelState["Country"]?.Errors.Count > 0;
+    bool hasError   = !ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0;
+}
+<div class="mb-3"><a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Назад</a></div>
+<div class="card border-secondary" style="max-width:450px">
+    <div class="card-body p-4">
+        @if (hasError) { <div class="alert alert-danger small py-2">Исправьте ошибки.</div> }
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Название <span class="text-danger">*</span></label>
+                <input asp-for="Name" class="form-control @(nameErr ? "is-invalid" : "")" />
+                <div class="invalid-feedback"><span asp-validation-for="Name"></span></div>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Country" class="form-label">Страна <span class="text-danger">*</span></label>
+                <input asp-for="Country" class="form-control @(countryErr ? "is-invalid" : "")" />
+                <div class="invalid-feedback"><span asp-validation-for="Country"></span></div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Сохранить</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { @await Html.PartialAsync("_ValidationScriptsPartial") }

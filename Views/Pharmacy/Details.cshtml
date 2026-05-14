@@ -1,0 +1,81 @@
+@model Pharmacy
+@{
+    ViewData["Title"] = Model.Name;
+    var byCategory = Model.Inventories
+        .Where(i => i.Quantity > 0)
+        .OrderBy(i => i.Product.Category.Name)
+        .ThenBy(i => i.Product.Name)
+        .GroupBy(i => i.Product.Category.Name);
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-success">Аптеки</a></li>
+        <li class="breadcrumb-item active">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-secondary position-sticky" style="top:1rem">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">
+                    <i class="bi bi-house-heart me-2 text-success"></i>@Model.Name
+                </h4>
+                <ul class="list-unstyled text-secondary">
+                    <li class="mb-2"><i class="bi bi-geo-alt me-2 text-success"></i>@Model.Address</li>
+                    <li class="mb-2"><i class="bi bi-telephone me-2 text-success"></i>@Model.Phone</li>
+                    <li class="mb-2"><i class="bi bi-clock me-2 text-success"></i>@Model.WorkingHours</li>
+                </ul>
+                <hr />
+                <div class="text-secondary small">
+                    В наличии: <strong class="text-white">@Model.Inventories.Count(i => i.Quantity > 0)</strong> наименований
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        @if (!Model.Inventories.Any(i => i.Quantity > 0))
+        {
+            <div class="text-center py-5 text-secondary">
+                <i class="bi bi-box2-open" style="font-size:3rem"></i>
+                <p class="mt-2">В данной аптеке нет товаров в наличии.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var group in byCategory)
+            {
+                <h6 class="text-secondary fw-semibold text-uppercase small mb-2 mt-3">
+                    <i class="bi bi-tags me-1"></i>@group.Key
+                </h6>
+                <div class="card border-secondary mb-3">
+                    <div class="list-group list-group-flush">
+                        @foreach (var inv in group)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold small">@inv.Product.Name</div>
+                                    <div class="small text-secondary">@inv.Product.Price.ToString("N2") ₽</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (inv.Product.RequiresPrescription)
+                                    {
+                                        <span class="badge bg-danger badge-rx">Рецепт</span>
+                                    }
+                                    <span class="badge bg-success rounded-pill">@inv.Quantity шт.</span>
+                                    <a asp-controller="Catalog" asp-action="Details"
+                                       asp-route-id="@inv.Product.Id"
+                                       class="btn btn-outline-success btn-sm">
+                                        Купить
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

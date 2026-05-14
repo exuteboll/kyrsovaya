@@ -1,0 +1,83 @@
+@model PaginatedList<Order>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Заказы";
+    OrderStatus? current = ViewBag.CurrentStatus as OrderStatus?;
+
+    string BadgeColor(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "warning",
+        OrderStatus.Confirmed => "info",
+        OrderStatus.Completed => "success",
+        OrderStatus.Cancelled => "secondary",
+        _ => "secondary"
+    };
+
+    string StatusLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending   => "Ожидает",
+        OrderStatus.Confirmed => "Подтверждён",
+        OrderStatus.Completed => "Выдан",
+        OrderStatus.Cancelled => "Отменён",
+        _ => s.ToString()
+    };
+}
+
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <a asp-action="Index" class="btn btn-sm @(current == null ? "btn-secondary" : "btn-outline-secondary")">
+        Все (@Model.TotalCount)
+    </a>
+    <a asp-action="Index" asp-route-status="0" class="btn btn-sm @(current == OrderStatus.Pending ? "btn-warning" : "btn-outline-warning")">
+        Ожидают
+    </a>
+    <a asp-action="Index" asp-route-status="1" class="btn btn-sm @(current == OrderStatus.Confirmed ? "btn-info" : "btn-outline-info")">
+        Подтверждённые
+    </a>
+    <a asp-action="Index" asp-route-status="2" class="btn btn-sm @(current == OrderStatus.Completed ? "btn-success" : "btn-outline-success")">
+        Выданные
+    </a>
+    <a asp-action="Index" asp-route-status="3" class="btn btn-sm @(current == OrderStatus.Cancelled ? "btn-secondary" : "btn-outline-secondary")">
+        Отменённые
+    </a>
+</div>
+
+<div class="card border-secondary">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Аптека</th>
+                    <th class="text-end">Сумма</th>
+                    <th>Дата</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Items)
+                {
+                    <tr>
+                        <td class="text-secondary">#@o.Id</td>
+                        <td>
+                            <div class="small fw-semibold">@o.User.FullName</div>
+                            <div class="small text-secondary">@o.User.Email</div>
+                        </td>
+                        <td class="small">@o.Pharmacy.Name</td>
+                        <td class="text-end fw-semibold text-success">@o.TotalAmount.ToString("N2") ₽</td>
+                        <td class="small text-secondary">@o.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td><span class="badge bg-@BadgeColor(o.Status)">@StatusLabel(o.Status)</span></td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)
